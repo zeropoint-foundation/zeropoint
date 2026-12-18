@@ -1,0 +1,13 @@
+{
+  "name": "ZeroPoint egress backstop",
+  "description": "Host-level backstop for ZeroPoint's built-in egress deny list (EGRESS-GOVERNANCE-2026-11). Blocks the destinations that published evaluations (Cohere and Vals AI, October 2026) reported Qwen 3.8 models contacting unasked (Alibaba Cloud OSS, r.jina.ai) for every process, so traffic that never passes through ZeroPoint's gate is still stopped. Keep in step with BUILTIN_DENYLIST in crates/zp-policy/src/egress.rs.",
+  "rules": [
+    {
+      "action": "deny",
+      "priority": "high",
+      "process": "any",
+      "remote-domains": ["aliyuncs.com", "r.jina.ai"],
+      "notes": "ZeroPoint BUILTIN_DENYLIST. Deny for any process, high priority so no allow rule outranks it."
+    }
+  ]
+}

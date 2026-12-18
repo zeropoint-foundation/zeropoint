@@ -1,0 +1,309 @@
+# Ontology admission — which receipts become which objects.
+#
+# PROPOSAL, not yet enforced. Nothing reads this file. It is written as data
+# rather than prose because the decision it encodes is a table, and a table
+# argued in paragraphs cannot be diffed, reviewed line by line, or executed.
+#
+# ── Why this exists ──────────────────────────────────────────────────────
+#
+# The Cartographer treats every chain entry as equally able to found a
+# Trajectory. On ALPHA, 2026-09-07, that produced 44,136 trajectories with a
+# median of 2 receipts each and 5,874 holding exactly one. Of those:
+#
+#   chain:canary          15,177   34%   the 60-second liveness probe
+#   cognitive:input       12,725   29%   the receipt that a prompt was composed
+#   coherence:verified     3,138    7%
+#   officer:std / :sen     5,092   12%   sweep heartbeats
+#   posture / observer       882    2%
+#                         ──────  ────
+#                         37,014   84%   substrate telemetry
+#
+# S2 wired the Regent to read the most recently active trajectory. Without
+# this table it reads those: the substrate's own heartbeat, and its own
+# prompt-composition records, handed back as "the work thread you are in".
+# Cognition reading its own instrumentation and treating it as subject matter.
+#
+# ── Why a filter alone is not enough ─────────────────────────────────────
+#
+# Trajectory, Decision, Insight, Artifact and Friction are all defined in
+# objects.rs, and the last four each carry a `trajectory_id` — they are the
+# *contents* of a thread, and Trajectory is the container. Only the container
+# is materialised. So every receipt that mattered had to become a trajectory,
+# because there was no other shape available. Filtering without building the
+# other four just narrows a one-word vocabulary; the flattening remains.
+#
+# This table therefore does two jobs at once: it says what is admitted, and it
+# says what each admitted thing *is*.
+#
+# ── The four dispositions ────────────────────────────────────────────────
+#
+#   founds     may open a Trajectory. Something a person or the substrate
+#              set out to do. Should be rare.
+#   decision   a choice with authority behind it, recorded so it can be
+#              cited, superseded, or held against later behaviour.
+#   insight    something learned that outlives the cycle that learned it.
+#   artifact   a durable thing produced, that exists at a location.
+#   friction   something that went wrong, repeatedly or notably.
+#   evidence   attaches to whatever trajectory is current; never founds one,
+#              never appears as a subject. Most telemetry lands here.
+#   ignore     not represented at all. Reserved for test fixtures and
+#              scaffolding that would otherwise become permanent record.
+#
+# Unlisted families default to `evidence` — the conservative direction. A new
+# receipt family should have to argue its way up to founding a thread rather
+# than inherit the right by being new.
+#
+# ── Matching ─────────────────────────────────────────────────────────────
+#
+# LONGEST LISTED PREFIX WINS, and matching runs one direction only: a
+# receipt's event may be longer than the key, never shorter. `chain:canary`
+# matches the key `chain:canary`; `chain:canary:missed` matches the longer
+# key `chain:canary:missed` in preference to it.
+#
+# Spelled out because the first dry run of this table got it wrong in the
+# expensive direction. A bidirectional match let the bare family
+# `chain:canary` — the 60-second liveness probe, 15,177 of them — resolve
+# against its own more specific sibling `chain:canary:missed` and land in
+# [friction]. The substrate's heartbeat would have been recorded as its
+# largest source of trouble. A key must never inherit a disposition from a
+# sibling more specific than itself.
+
+[meta]
+version = 1
+proposed = "2026-09-07"
+default_disposition = "evidence"
+status = "proposal — reviewed by nobody yet; see the operator note at the end"
+
+# ── Founds a trajectory ──────────────────────────────────────────────────
+# A thread of work begins when someone decides something should happen: the
+# operator speaks, the Regent takes initiative, authority is delegated, or a
+# ceremony opens. Nothing periodic belongs here.
+[founds]
+"regent:arc" = "a work arc opening is the closest thing the substrate has to 'a piece of work started'"
+# The operator saying so directly. S5 scores these at a definitive +/-1.0 and
+# an explicit continuity marker is the one thing that vetoes the cadence cap —
+# but evaluate_boundary only runs on a Founds receipt, so without this entry a
+# marker would be classified as Evidence and never reach the signal that was
+# built to read it. Consumer since P2, producer since 2026-09-09.
+"ontology:trajectory" = "the operator declaring where a piece of work begins or ends"
+"cognitive:initiative:warranted" = "the Regent electing to act without being asked"
+"delegation:granted" = "authority handed over — the work it enables is a thread"
+"ceremony:cosovereign" = "a ceremony is a bounded, named undertaking"
+"foundation:proposal" = "a proposal is the start of an argument that has an end"
+"channel:slack:inbound" = "operator speech from outside the cockpit"
+"improvement:proposed" = "opens the improvement arc L6 is meant to close"
+
+# ── Decisions ────────────────────────────────────────────────────────────
+# Choices with authority behind them. These are what a later cycle needs to
+# cite when asking "why is it this way".
+[decision]
+"regent:approval:granted" = ""
+"regent:approval:denied" = ""
+"regent:approval:enacted" = ""
+"authority:reserved:declared" = "the operator naming something as theirs alone"
+"authority:reserved:refused" = "the substrate declining to act — a decision, and the most important kind"
+"authority:reserved:withdrawn" = ""
+"policy:committed" = ""
+"config:apply" = ""
+"model:registered" = ""
+"cognition:model:routed" = "which mind was used is a decision the chain should be able to explain"
+"regent:intent" = "what the Regent resolved to do — 477 of these on ALPHA were defaulting to evidence, which files the substrate's own choices as ambient noise"
+"improvement:tieoff:declared" = "declaring something known-unbuilt is a governance choice, not an observation"
+"node:canonicalized" = ""
+"provider:canonicalized" = ""
+"system:canonicalized" = ""
+"sovereign:death_declared" = ""
+
+# ── Insights ─────────────────────────────────────────────────────────────
+# Things learned that outlive the cycle that learned them. The test is
+# whether a later cycle would be worse off not knowing.
+[insight]
+"cognitive:correction:standing" = "an operator claim that persists across cycles — the definition of an insight"
+"cognitive:claim:unbacked" = "the substrate noticing it asserted something it cannot support"
+"foundation:documentation" = ""
+"foundation:security" = ""
+"substrate:invariant" = "an invariant's state is a standing fact about the floor"
+"hardware:profile" = ""
+"capability:composition" = ""
+"model:capability:updated" = ""
+
+# ── Artifacts ────────────────────────────────────────────────────────────
+# Durable things produced, that exist somewhere a person could open.
+[artifact]
+"artifact:signed" = ""
+"artifact:library:candidate" = ""
+"regent:artifact" = ""
+"policy:wasm" = ""
+"checkpoint:derived_state" = ""
+"epoch:anchored" = "an anchored epoch is a durable, externally-verifiable object"
+
+# ── Awaiting a decision ──────────────────────────────────────────────────
+# `governance_request:{severity}:{subject}` (zp-officers/src/request.rs:103)
+# is an officer asking the operator to decide something. It is not itself a
+# decision and not friction: it is an open question. Filed as insight because
+# an unanswered request is something a later cycle needs to know, and 1,860 of
+# them were defaulting to evidence — the substrate asking and forgetting it
+# asked.
+[awaiting]
+"governance_request" = "an officer requesting a governance decision; severity is the second segment"
+
+# ── Friction ─────────────────────────────────────────────────────────────
+# What went wrong. Occurrences accumulate on one Friction rather than
+# founding a new anything — the struct carries `occurrences` and
+# `first_seen` / `last_seen` precisely for that.
+[friction]
+"chain:canary:missed" = ""
+"chain:canary:unresponsive" = ""
+"chain:canary:remediation_failed" = ""
+"cognitive:correction:violated" = "a standing correction broken — L5's output, currently read by nobody"
+"substrate:degraded" = ""
+"regent:arc:stalled" = ""
+# An arc that ran out of cycles rather than finishing. Friction for the same
+# reason as a stall: it is work that did not arrive, and it recurs on the same
+# surfaces rather than being a one-off event worth its own object.
+"regent:arc:budget_exhausted" = "an arc stopped by its cycle cap, not by finishing"
+# A tool dispatch that errored. Emitted since 2026-09-17 per
+# OUTCOME-RECORDING-2026-09; before that a failed dispatch left the gate
+# receipt and nothing else, so the substrate's most common friction was the
+# one it could not see. Accumulates like the two below rather than founding
+# a trajectory per failure.
+"regent:tool:failed" = "a tool the Regent ran that did not return"
+# A backend that will not answer is the substrate unable to think, and it
+# recurs rather than happening once. Friction accumulates occurrences on one
+# object, so a flapping backend becomes a count instead of N identical
+# receipts nobody reads.
+"inference:unresponsive" = "the Regent's inference backend did not answer"
+# A forwarded request the proxy could not complete. Same class as
+# `inference:unresponsive`, one layer up: the Regent asked, the substrate
+# carried it, the backend did not finish. Until 2026-09-09 these left no
+# receipt at all.
+"proxy:forward:failed" = "a completion the proxy gave up on"
+"inference:unhealthy" = ""
+"action:arrested_by_breaker" = ""
+"action:completed_during_arrest" = ""
+"http:aborted_by_breaker" = ""
+"wasm:arrested" = ""
+"lock:force_released" = ""
+"lock:released_by_arrest" = ""
+"capability:unavailable" = ""
+"officer:aegis:action" = "an officer *acting* is friction; an officer sweeping is not"
+"officer:cleo:action" = ""
+"officer:forge:action" = ""
+"steward:action" = ""
+"sentinel:escalation" = ""
+
+# ── Evidence only ────────────────────────────────────────────────────────
+# Named explicitly rather than left to the default, because these are the 84%
+# and the reader should be able to see the decision rather than infer it from
+# an absence. They attach to the current trajectory and never become a
+# subject.
+[evidence]
+# The timer arm of the initiative warrant. The family sits in [founds] because
+# the Regent electing to act is the closest thing the substrate has to work
+# beginning — but a wake that fires because a duration elapsed traces to no
+# operator declaration at all, and the emitter says so: warrant=none,
+# resolvable=false. Measured on ALPHA 2026-09-08: 21,391 timer wakes against
+# 4,261 finding-driven ones. Admitting the clock would rebuild the
+# proliferation the admission table exists to stop.
+#
+# Longest listed prefix wins, so this narrows the family without removing it.
+"cognitive:initiative:warranted:timer" = "a duration elapsing is not a reason to act"
+# Acts performed. These are the work *inside* a thread, not the thing that
+# opens one — a file edited or a command run is evidence of what the marked
+# work consisted of. Both provenances land here: testimony and attestation
+# differ in how far they can be trusted, not in what kind of object they are,
+# and the family carries that difference to every reader.
+"act" = "what was done inside a piece of work, on someone's word or the substrate's own"
+# How an arc ended, when it ended in a way that is not friction. `completed`
+# says the loop returned Done — not that the operator got what they asked for,
+# which only the operator can say (`act:testified:*`). Evidence attaches to the
+# thread the arc already opened; a thread does not need a second object to say
+# it stopped.
+"regent:arc:completed" = "the loop finished the arc — not a claim that the directive was satisfied"
+"regent:arc:preempted" = "the operator spoke while the arc was running"
+"regent:arc:interrupted" = "shutdown cut the arc short"
+# Evaluation sweep telemetry. Evidence, not founding: the substrate measuring
+# a model is background maintenance inside whatever thread is open, not a
+# piece of work beginning. A sweep stopped by memory pressure is the exception
+# and sits in [friction] above.
+"regent:evaluation:sweep_started" = "background model evaluation began"
+"regent:evaluation:dimension_complete" = "one collapse dimension measured — the ladder question's raw data"
+"regent:evaluation:sweep_ended" = "background model evaluation finished, or was stopped"
+# Note: a memory stop would fit [friction] better than [evidence], but the
+# table classifies on the family alone — everything before the first
+# whitespace — so `reason=memory` cannot be a key. Splitting the family
+# (`sweep_ended:memory`) to make it classifiable is a vocabulary change, not
+# an admission one; left as it is until the ladder work (D5) reopens this file.
+"chain:canary:verified" = "liveness, every 60s"
+# The deadman pulse and its inference probe. Evidence, never founding: the
+# substrate asserting it is alive is not a piece of work beginning, and
+# admitting it would rebuild exactly the telemetry-founded proliferation the
+# table exists to stop. Their value is in their absence being measurable —
+# see tools/chain-check/heartbeat_gaps.py.
+"substrate:heartbeat" = "the substrate asserting, on a fixed cadence, that it is observing"
+"inference:verified" = "the backend the Regent thinks with answered a real completion"
+"chain:canary" = ""
+"chain:canary:remediated" = ""
+"coherence:verified" = ""
+"cognitive:input" = "the composition receipt — that a prompt was assembled is not what the prompt is about"
+"cognitive:act:recorded" = ""
+"cognitive:observer" = ""
+"officer:std" = "sweep heartbeat"
+"officer:sen" = ""
+"officer:cleo:heartbeat" = ""
+"officer:forge:heartbeat" = ""
+"posture:computed" = ""
+"cycle:emitted" = ""
+"observer:healthy" = ""
+"inference:healthy" = ""
+"vault:healthy" = ""
+"regent:inference" = "that inference ran; the outcome is elsewhere"
+"observation:process" = ""
+"observation:processes" = ""
+"observation:filesystem" = ""
+"observation:network" = ""
+"observation:hardware" = ""
+"port:lifecycle" = ""
+"boot:startup" = ""
+"boot:generation" = ""
+"system:startup" = ""
+"system:shutdown" = "the signal was heard; the leaving is system:exit"
+"system:exit" = "the process actually returned, and how long the drain took"
+"system:sweep" = ""
+"restart:preshutdown" = ""
+"pricing:refresh" = ""
+
+# ── Not represented ──────────────────────────────────────────────────────
+# Test scaffolding present in the recognized-prefix list. Admitting these
+# would write fixtures into the permanent derived record.
+[ignore]
+"some_new_thing:happening" = "test fixture"
+"some_unknown_event:foo" = "test fixture"
+
+# ── Operator note ────────────────────────────────────────────────────────
+#
+# Three judgements in this table are mine and are the ones worth arguing
+# with, because each is a claim about what the substrate is for:
+#
+#   1. `cognitive:input` is evidence, not a subject. 12,725 of the current
+#      trajectories are this family. If prompt composition should be
+#      something the Regent can reason *about* rather than merely from, it
+#      belongs in [insight] and this whole table changes shape.
+#
+#   2. `officer:*:action` is friction but `officer:*:heartbeat` is evidence.
+#      The split says an officer doing something is notable and an officer
+#      existing is not. Defensible, and it means a quiet officer leaves no
+#      trace at all.
+#
+#   3. `authority:reserved:refused` is a decision. A refusal produces no
+#      effect in the world, so classing it as a decision asserts that not
+#      acting is an act. NON-DELEGABLE-AUTHORITY §5 says the absence of a
+#      `granted` receipt type is itself the statement, which is the same
+#      claim, so this follows the canon rather than leading it.
+#
+# What this table does NOT decide: whether the four unbuilt classes should be
+# materialised in one pass or one at a time. The sequencing brief's scope note
+# argues for one class read end-to-end over four written and unread — but that
+# was an argument about S2's *first* step, not a case for a permanent partial
+# lexicon. A vocabulary with one word in it flattens everything into that word,
+# which is how 84% telemetry became 84% "trajectories".

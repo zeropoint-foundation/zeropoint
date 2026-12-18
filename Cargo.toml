@@ -1,0 +1,208 @@
+[workspace]
+resolver = "2"
+
+members = [
+    "crates/zp-core",
+    "crates/zp-audit",
+    "crates/zp-policy",
+    "crates/zp-keys",
+    "crates/zp-introduction",
+    "crates/zp-llm",
+    "crates/zp-pipeline",
+    "crates/zp-trust",
+    "crates/zp-learning",
+    "crates/zp-mesh",
+    "crates/zp-engine",
+    "crates/zp-server",
+    "crates/zp-cli",
+    "crates/zp-receipt",
+    "crates/zp-verify",
+    "crates/zp-verbs",
+    "crates/execution-engine",
+    "policies/default-gate",
+    "crates/course-examples",
+    "crates/mle-star-engine",
+    "crates/monte-carlo-engine",
+    # zp-agent-bridge removed — agent integration via MCP governance surface in zp-server
+    # trust-triangle excluded — standalone reference demo, not part of core build
+    "crates/zp-observation",
+    "crates/zp-preflight",
+    "crates/zp-config",
+    "crates/zp-hardening-tests",
+    "crates/zp-anchor",
+    "crates/zp-anchor-ots",
+    "crates/zp-memory",
+    "crates/zp-configure",
+    "crates/zp-bench",
+    "crates/zp-discipline",
+    "crates/zp-cloudflare",
+    "crates/zp-gate-envelope",
+    "crates/zp-net",
+    "crates/zp-content",
+    "crates/zp-artifacts", "crates/zp-memory-index",
+    "crates/zp-host",
+    "crates/zp-host-proto",
+    "crates/zp-hostd",
+    "crates/zp-officers",
+    "crates/zp-sensors",
+    "crates/zp-regent",
+    "crates/zp-gossip",
+    "crates/zp-emission-coherence",
+    "crates/zp-inference-observer",
+    "crates/zp-ontology",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+authors = ["ZeroPoint Ecosystem Team"]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/zeropoint-foundation/zeropoint"
+
+[workspace.dependencies]
+# Async runtime
+tokio = { version = "1.35", features = ["full"] }
+futures = "0.3"
+async-trait = "0.1"
+async-stream = "0.3"
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+# `float_roundtrip` is NOT optional here, and it is not a performance knob.
+#
+# serde_json's default float parser is fast and approximate: it can land one
+# ULP away from the true value. `to_string` is exact (ryu, shortest
+# round-tripping form), so writing is fine -- but reading is not, and
+# `from_str(to_string(x)) != x` for any f64 needing 17 significant digits.
+#
+# `AuditAction::ApiCallProxied { cost_usd: f64 }` puts such a value inside the
+# audit chain's hash preimage, and the receipt carries it a second time. Without
+# this feature, `recompute_entry_hash` cannot reproduce the hash the entry was
+# sealed with, and P2 reports "content hash mismatch -- possible tampering" on
+# rows that are perfectly intact. Measured on ALPHA 2026-09-08: 202 of 37,084
+# live entries, ~0.54%, accruing continuously.
+#
+# The chain itself is correct either way -- the stored bytes are the exact
+# shortest representation of the true double, and the signatures over them are
+# valid. This feature is what lets the reader agree with the writer.
+#
+# Pinned by `zp-audit`'s `entry_hash_survives_json_round_trip` test, which fails
+# loudly if the feature is ever dropped by a dependency-graph change, rather
+# than letting P2 quietly stop holding again.
+serde_json = { version = "1.0", features = ["float_roundtrip"] }
+toml = "0.8"
+
+# Cryptography
+ed25519-dalek = { version = "2.0", features = ["rand_core", "serde"] }
+blake3 = { version = "1.5", features = ["serde"] }
+rand = "0.8"
+chacha20poly1305 = "0.10"
+zeroize = { version = "1.7", features = ["derive"] }
+# Post-quantum: ML-DSA-65 (FIPS 204, Dilithium). Used for hybrid signing.
+# RUSTSEC-2025-0144 timing side-channel patched in >=0.1.0-rc.3.
+ml-dsa = { version = "0.1.0-rc", default-features = false }
+# libp2p identity primitives — PeerId derivation from Ed25519 public keys.
+# Per Architecture II.6 / II.10, ZP commits to libp2p alongside Reticulum;
+# `MeshIdentity` produces both a Reticulum destination hash and a libp2p
+# `PeerId` deterministically from the same Ed25519 key (Architecture II.0).
+libp2p-identity = { version = "0.2", features = ["ed25519", "peerid"] }
+# libp2p umbrella — full P2P stack. Architecture II.10 commits to QUIC +
+# TCP + WebSocket + WebRTC transports; MVP enables TCP only, with the
+# others added in follow-up commits as the adapter matures.
+libp2p = { version = "0.55", features = [
+    "tokio",
+    "tcp",
+    "noise",
+    "yamux",
+    "gossipsub",
+    "macros",
+    "dns",
+] }
+
+# Database
+rusqlite = { version = "0.32", features = ["bundled"] }
+
+# WASM runtime
+wasmtime = "27.0"
+
+# HTTP client (for LLM APIs)
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream", "gzip", "brotli", "deflate"] }
+
+# HTTP server
+axum = { version = "0.7", features = ["tokio", "json", "ws"] }
+tower-http = { version = "0.5", features = ["cors", "trace", "fs"] }
+
+# Error handling
+thiserror = "2.0"
+anyhow = "1.0"
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# Time
+chrono = { version = "0.4", default-features = false, features = ["clock", "serde"] }
+
+# UUID
+uuid = { version = "1.10", features = ["v4", "v7", "serde"] }
+
+# Versioning
+semver = { version = "1.0", features = ["serde"] }
+
+# CLI
+clap = { version = "4.4", features = ["derive", "env"] }
+
+# Concurrency
+dashmap = "5.5"
+parking_lot = "0.12"
+
+# Encoding
+hex = "0.4"
+bytes = "1"
+base64 = "0.22"
+rmp-serde = "1.3"
+# Resource transfer compression (RNS.Resource uses bz2); pure-Rust backend.
+bzip2 = { version = "0.5", default-features = false, features = ["libbz2-rs-sys"] }
+
+# Key exchange (Reticulum mesh transport)
+x25519-dalek = { version = "2.0", features = ["static_secrets"] }
+sha2 = "0.10"
+hkdf = "0.12"
+aes = "0.8"
+cbc = "0.1"
+hmac = "0.12"
+
+# OS credential store (Keychain / Secret Service / Credential Manager)
+keyring = { version = "3", features = ["apple-native", "sync-secret-service", "windows-native"] }
+
+# Hardware wallet: Trezor
+trezor-client = { version = "0.1", default-features = false }
+
+# macOS Security.framework — Keychain with biometric access control (v0.2)
+security-framework = "2.11"
+security-framework-sys = "2.11"
+core-foundation = "0.9"
+core-foundation-sys = "0.8"
+
+# Regex
+regex = "1.10"
+
+# Testing
+tokio-test = "0.4"
+tempfile = "3"
+
+# Protobuf / gRPC code generation
+prost = "0.13"
+prost-types = "0.13"
+tonic = { version = "0.12", features = ["transport"] }
+tonic-build = "0.12"
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = 3
+strip = true
+
+[profile.dev]
+opt-level = 0
+debug = true

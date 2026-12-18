@@ -1,0 +1,63 @@
+[package]
+name = "zp-host"
+version = "0.1.0"
+edition = "2021"
+description = "Host-function boundary — the typed contract through which all privileged side effects must pass."
+
+# See also: docs/ARCHITECTURE-2026-04.md Part I §2 Commitment A, Part II §Phase 1
+#
+# This crate is Phase 1's load-bearing piece: every privileged action (process
+# spawn, file write, network call) is reachable only through a HostContext
+# implementation. The type system makes ambient authority unrepresentable in
+# production call paths.
+
+[dependencies]
+# Workspace crates
+zp-core   = { path = "../zp-core" }
+zp-audit  = { path = "../zp-audit" }
+zp-policy = { path = "../zp-policy" }
+zp-host-proto = { path = "../zp-host-proto" }
+
+# Async
+tokio        = { workspace = true }
+async-trait  = { workspace = true }
+futures      = { workspace = true }
+
+# Serialization
+serde      = { workspace = true }
+serde_json = { workspace = true }
+
+# Error handling
+thiserror = { workspace = true }
+
+# Hashing (for audit detail fingerprints)
+blake3 = { workspace = true }
+
+# HTTP client (for http_request host function)
+reqwest = { workspace = true }
+# BrokerClient rebuilds a reqwest::Response from a relayed stream.
+http  = "1"
+bytes = { workspace = true }
+
+# Logging
+tracing = { workspace = true }
+
+[dev-dependencies]
+# tests/fail_closed.rs needs a scratch directory for the audit database and for
+# the marker file whose existence is how those tests observe whether a refused
+# effect actually happened.
+tempfile = { workspace = true }
+
+# `AuditStore::open_unsigned` is gated behind `test-support` because
+# `open_signed` is the only production entry point — a deliberate restriction
+# the audit crate documents. Enabling the feature here applies to test targets
+# only: `cargo build` still cannot reach it. Same arrangement zp-hardening-tests
+# uses.
+zp-audit = { path = "../zp-audit", features = ["test-support"] }
+
+# `send_http`'s failure classification is tested against a real socket — one
+# that accepts and never answers, and one that nothing listens on. The
+# listener comes from `zp_net::bind_loopback` so the test is not itself a
+# `no_raw_tcp_bind_outside_zp_net` violation. zp-net does not depend on
+# zp-host, so this is dev-only and acyclic.
+zp-net = { path = "../zp-net" }

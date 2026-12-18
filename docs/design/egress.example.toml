@@ -1,0 +1,60 @@
+# ZeroPoint egress policy — example.
+#
+# Install as ~/ZeroPoint/egress.toml (or point $ZP_EGRESS_POLICY at a path).
+# Loaded by GovernanceGate::with_resolved_egress; an invalid file is a startup
+# error, not a silent fallback. Unknown keys are rejected.
+#
+# Semantics: see docs/design/EGRESS-GOVERNANCE-2026-11.md §4.1 and
+# crates/zp-policy/src/egress.rs. Deny always overrides allow.
+
+# "denylist" (default): allow everything except `deny` + the built-in list.
+# "allowlist":          allow only `allow` (+ private if allow_private); deny still wins.
+mode = "allowlist"
+
+# Host patterns (Little Snitch conventions):
+#   example.com      apex and all subdomains
+#   *.example.com    subdomains only
+#   =example.com     apex only
+#   10.0.0.5         that literal; [2001:db8::1] for IPv6
+#   host:443         port-restricted
+allow = [
+  "sec.gov",
+  "*.github.com",
+  "api.anthropic.com:443",
+  "huggingface.co",
+  "*.huggingface.co",
+]
+
+# Additive to the built-in known-exfiltration list (aliyuncs.com, r.jina.ai).
+deny = [
+  "=raw.github.com",
+]
+
+# Keep true. Set false only if you use one of the built-in hosts deliberately,
+# and then add the specific host you use to `allow` rather than disabling this.
+honor_builtin_denylist = true
+
+# In allowlist mode, permit loopback / RFC1918 / link-local / localhost without
+# listing them. Local inference endpoints (Ollama :11434, MLX servers) live here.
+allow_private = true
+
+# Empty list = any scheme. Bare host[:port] destinations have no scheme and skip this check.
+allowed_schemes = ["https"]
+
+# ── Per-model tightening ───────────────────────────────────────────────────────
+# Overrides can only narrow. There is no `mode` key and no way to disable the
+# built-in deny list here. A matching override forces allowlist mode for that
+# model; `allow` is what it may reach (intersected with the base allow list
+# when the base is already allowlist mode); `deny` is additive;
+# `allow_private = false` closes loopback/private for that model.
+#
+# The Qwen 3.8 line already has a built-in override (allowlist, empty allow,
+# private allowed). This operator entry opens two hosts for it. Setting
+# `honor_builtin_model_overrides = false` removes the built-in entries; the
+# operator entries below still apply.
+honor_builtin_model_overrides = true
+
+[[model_overrides]]
+model = "*qwen3.8*"
+allow = ["sec.gov", "*.github.com"]
+note  = "research agent: filings + repos only"

@@ -1,0 +1,27 @@
+# The toolchain this workspace is linted and built against.
+#
+# Why this file exists (2026-09-16).
+#
+# `.github/workflows/ci.yml` installs `dtolnay/rust-toolchain@stable` and then
+# runs `cargo clippy --workspace -- -D warnings`. With no pin, "stable" is
+# whatever rustc shipped most recently, so `-D warnings` denotes a *moving*
+# set of lints. A CI failure can therefore appear on a commit that changed
+# nothing — a new clippy release widened a lint, and the build went red.
+#
+# This was measured rather than supposed. On 2026-09-16 the operator's local
+# clippy (1.93.0) reported 5 errors in `zp-server`; a 1.95.0 run over the same
+# tree reported 30, 27 of them a single lint — `collapsible_match` — that 1.93
+# does not emit for that shape at all. Neither number was wrong. The lint set
+# was simply not a declared input.
+#
+# Pinning makes it one. Upgrading is then a commit: bump the channel here,
+# sweep whatever the new release surfaces, land both together. That is the
+# same discipline the corpus applies to derived documents — an input nobody
+# declared is an input that changes without anybody deciding.
+#
+# Note on CI: cargo reads this file and uses the pinned toolchain regardless of
+# what the workflow installs, so `@stable` in ci.yml is now a prefetch, not the
+# thing that governs the build. Change the channel here, not there.
+[toolchain]
+channel = "1.93.0"
+components = ["rustfmt", "clippy"]

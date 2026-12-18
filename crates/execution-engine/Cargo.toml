@@ -1,0 +1,54 @@
+[package]
+name = "execution-engine"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "ZeroPoint Deterministic Execution Engine — sandboxed polyglot code execution without Docker"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+# Host-function boundary (governance gate + receipts for spawn/write/http)
+zp-host = { path = "../zp-host" }
+# Destination / HostPattern vocabulary for NetConnect grant matching
+zp-policy = { path = "../zp-policy" }
+# Canonical loopback bind (no_raw_tcp_bind_outside_zp_net). The egress proxy
+# keeps only the IPv4 listener: the sandbox is told one address and the
+# seatbelt opens one port, so one door is the point.
+zp-net = { path = "../zp-net" }
+
+# Async runtime
+tokio = { workspace = true, features = ["rt-multi-thread", "sync", "process", "io-util", "time", "fs"] }
+futures = { workspace = true }
+async-trait = { workspace = true }
+
+# Serialization
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+# Cryptography (for execution receipts)
+blake3 = { workspace = true }
+sha2 = { workspace = true }
+
+# Error handling
+thiserror = { workspace = true }
+
+# Logging
+tracing = { workspace = true }
+
+# Time handling
+chrono = { workspace = true }
+
+# UUID
+uuid = { workspace = true }
+
+# Temp directories for sandboxed execution
+tempfile = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
+zp-audit = { path = "../zp-audit", features = ["test-support"] }
+reqwest = { workspace = true }
+zp-core = { path = "../zp-core" }

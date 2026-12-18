@@ -1,0 +1,5 @@
+# ZeroPoint egress backstop — plain domain list for Little Snitch for Linux
+# and Portmaster (one domain per line; subdomains are covered).
+# Keep in step with BUILTIN_DENYLIST in crates/zp-policy/src/egress.rs.
+aliyuncs.com
+r.jina.ai

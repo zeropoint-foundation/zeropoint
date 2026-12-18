@@ -1,0 +1,62 @@
+[package]
+name = "zp-hardening-tests"
+version = "0.1.0"
+edition = "2021"
+description = "Regression replay test harness for Shannon pentest vulnerabilities"
+publish = false
+
+# This crate exists solely for its integration tests.
+# `cargo test -p zp-hardening-tests` runs the full replay suite.
+
+[lib]
+name = "zp_hardening_tests"
+path = "src/lib.rs"
+
+[dependencies]
+# Server under test — we call build_app() directly
+zp-server = { path = "../zp-server" }
+zp-config = { path = "../zp-config" }
+# Core types and audit store for receipt_lifecycle tests
+zp-core = { path = "../zp-core" }
+zp-audit = { path = "../zp-audit", features = ["test-support"] }
+# Loopback bind helpers + CancellationToken — exercised by the
+# singular-loopback shutdown integration test.
+zp-net = { path = "../zp-net" }
+# Seam 11 follow-up: pull in the test-support feature so the harness
+# can install the in-memory mock credential builder before any zp-keys
+# code touches the OS Keychain. Eliminates rebuild-induced ACL
+# fragility and the prompt churn.
+zp-keys = { path = "../zp-keys", features = ["test-support"] }
+
+# Axum / Tower for in-process HTTP testing
+axum = { workspace = true }
+tower = { version = "0.4", features = ["util"] }
+tower-http = { workspace = true }
+http-body-util = "0.1"
+
+# Async runtime
+tokio = { workspace = true }
+futures = { workspace = true }
+
+# WebSocket client for exec_ws and onboard_ws tests
+tokio-tungstenite = "0.24"
+
+# Serialization (payloads + response parsing)
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+# Assertions and test utilities
+hyper = { version = "1", features = ["full"] }
+
+# Temp dirs for isolated data_dir per test
+tempfile = { workspace = true }
+
+# HTTP client — used by the singular-loopback-shutdown test to probe
+# the v4 listener before triggering token cancel.
+reqwest = { workspace = true }
+
+# Claim 1 chain integrity tests — verify_with_catalog + VerifyReport.
+zp-verify = { path = "../zp-verify" }
+
+# UUID for ConversationId construction in chain_integrity tests.
+uuid = { workspace = true }

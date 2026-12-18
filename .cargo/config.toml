@@ -1,0 +1,9 @@
+# Cargo build configuration for ZeroPoint
+# target-dir intentionally omitted — uses default ./target
+
+[env]
+# ML-DSA-65 key generation overflows the default 2 MiB thread stack in debug
+# builds: `cargo test -p zp-hardening-tests` aborted on it 2026-12-13. This
+# gives every process cargo runs (tests included) a 16 MiB minimum. It does
+# not change the stack of an installed `zp` binary.
+RUST_MIN_STACK = "16777216"

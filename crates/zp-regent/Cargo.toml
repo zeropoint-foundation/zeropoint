@@ -1,0 +1,62 @@
+[package]
+name = "zp-regent"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "The Regent — ZeroPoint's apex cognitive entity, governing on behalf of the sovereign operator"
+
+[dependencies]
+# Workspace — substrate access
+zp-core = { path = "../zp-core" }
+# R1 (BROKER-SEAM-REMEDIATION §5): the Regent's host effects — starting the
+# inference server, persisting memory — go through the host boundary.
+zp-host = { path = "../zp-host" }
+zp-receipt = { path = "../zp-receipt" }
+zp-audit = { path = "../zp-audit" }
+zp-officers = { path = "../zp-officers" }
+# Read-side only. The Regent consumes ontology objects; the Cartographer in
+# zp-server writes them. zp-ontology depends on zp-core alone, so this adds no
+# cycle -- zp-server -> zp-regent -> zp-ontology -> zp-core.
+zp-ontology = { path = "../zp-ontology" }
+zp-config = { path = "../zp-config" }
+zp-emission-coherence = { path = "../zp-emission-coherence" }
+
+# Async
+tokio = { workspace = true }
+async-trait = { workspace = true }
+
+# Serialization
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+# HTTP client (for local inference)
+reqwest = { workspace = true }
+
+# Time
+chrono = { workspace = true }
+
+# Logging
+tracing = { workspace = true }
+
+# Error handling
+thiserror = { workspace = true }
+
+# UUID (for session/request IDs)
+uuid = { workspace = true }
+
+# TOML parsing (model dossier files)
+toml = { workspace = true }
+
+# SHA-256 for cognitive-input composition-summary hashing
+sha2 = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+zp-net = { path = "../zp-net" }
+# tests/host_boundary.rs: a gate and an (unsigned, test-support) store to build
+# the SystemHostContext the Regent's effects now route through. Same
+# arrangement as zp-host/tests/fail_closed.rs.
+zp-policy = { path = "../zp-policy" }
+zp-audit = { path = "../zp-audit", features = ["test-support"] }

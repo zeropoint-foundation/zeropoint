@@ -1,0 +1,21 @@
+[package]
+name = "zp-host-proto"
+version = "0.1.0"
+edition = "2021"
+description = "Wire types for the host broker — shared by zp_host::BrokerClient and zp-hostd. Types and framing only; no policy, no effects."
+
+# See docs/design/HOST-BROKER-2026-08.md §4 (wire protocol) and
+# docs/design/BROKER-SEAM-REMEDIATION-2026-10.md R3.
+#
+# This crate must stay logic-free. If something here starts evaluating,
+# deciding, or performing, it has become a second home for policy — the
+# exact failure GOOSE-INTEGRATION §4 warns against for the gate contract.
+
+[dependencies]
+serde      = { workspace = true }
+serde_json = { workspace = true }
+thiserror  = { workspace = true }
+tokio      = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true }

@@ -1,0 +1,41 @@
+[package]
+name = "zp-hostd"
+version = "0.1.0"
+edition = "2021"
+description = "The host broker — a process the agent does not control, holding the gate and the chain writer, speaking four verbs over a Unix socket."
+
+[features]
+# The broker loads the same sovereign root zp-server does, so it needs the
+# same key-provider features. An operator whose genesis secret lives on a
+# Trezor runs `cargo run -p zp-hostd --features hw-trezor`, exactly as for
+# zp-server; without it the broker fails at startup with the provider's own
+# message, before any socket exists (§7 order: no socket until the chain can
+# be meant). `full` mirrors zp-server's.
+hw-trezor   = ["zp-keys/hw-trezor"]
+os-keychain = ["zp-keys/os-keychain"]
+full        = ["hw-trezor", "os-keychain"]
+
+[dependencies]
+zp-host       = { path = "../zp-host" }
+zp-host-proto = { path = "../zp-host-proto" }
+zp-core       = { path = "../zp-core" }
+zp-audit      = { path = "../zp-audit" }
+zp-policy     = { path = "../zp-policy" }
+zp-keys       = { path = "../zp-keys" }
+zp-config     = { path = "../zp-config" }
+tokio        = { workspace = true }
+reqwest      = { workspace = true }
+futures      = { workspace = true }
+tracing      = { workspace = true }
+tracing-subscriber = { workspace = true }
+clap         = { workspace = true }
+thiserror    = { workspace = true }
+anyhow       = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+# Loopback listener for the HTTP relay tests — via zp-net so the test is not
+# itself a `no_raw_tcp_bind_outside_zp_net` violation (same as zp-host).
+zp-net = { path = "../zp-net" }
+futures = { workspace = true }
+zp-audit = { path = "../zp-audit", features = ["test-support"] }
