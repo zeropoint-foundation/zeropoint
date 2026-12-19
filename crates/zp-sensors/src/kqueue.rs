@@ -108,7 +108,14 @@ pub async fn run_kqueue_sensor(
         }
     }
 
-    let async_fd = match AsyncFd::with_interest(KqueueFd(kq_fd), Interest::READABLE) {
+    // SAFETY: `kq_fd` is the descriptor `kqueue()` returned above, checked valid.
+    // `_guard` closes it only when this function returns, and `async_fd` is
+    // declared after `_guard`, so it is dropped first: the descriptor stays open
+    // for the whole life of the `AsyncFd`. `KqueueFd::as_raw_fd` returns the same
+    // stored value on every call.
+    let registered =
+        unsafe { AsyncFd::register_with_interest(KqueueFd(kq_fd), Interest::READABLE) };
+    let async_fd = match registered {
         Ok(fd) => fd,
         Err(e) => {
             error!(error = %e, "Failed to create AsyncFd for kqueue");

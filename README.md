@@ -77,6 +77,8 @@ ZeroPoint integrates with agent harnesses as a two-layer extension — no forkin
 
 ### ZeroPoint Core (Rust)
 
+Building needs the Protocol Buffers compiler, `protoc`. On macOS: `brew install protobuf`. On Debian or Ubuntu, which also need the D-Bus and USB headers: `sudo apt-get install -y protobuf-compiler libdbus-1-dev libusb-1.0-0-dev pkg-config`.
+
 ```bash
 git clone https://github.com/zeropoint-foundation/zeropoint.git
 cd zeropoint
