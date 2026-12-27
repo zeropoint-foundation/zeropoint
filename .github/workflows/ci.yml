@@ -26,7 +26,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
 
       - name: Install system dependencies
-        run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev libusb-1.0-0-dev pkg-config protobuf-compiler
+        run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev libusb-1.0-0-dev pkg-config protobuf-compiler libopenblas-dev
 
       - name: Cache cargo
         uses: actions/cache@v4
@@ -96,7 +96,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
 
       - name: Install system dependencies
-        run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev libusb-1.0-0-dev pkg-config protobuf-compiler
+        run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev libusb-1.0-0-dev pkg-config protobuf-compiler libopenblas-dev
 
       - name: Cache cargo
         uses: actions/cache@v4

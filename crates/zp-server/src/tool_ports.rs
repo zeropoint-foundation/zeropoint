@@ -1243,6 +1243,12 @@ pub(crate) fn parse_lsof_listen_ports(lsof_output: &str) -> Vec<u16> {
 pub fn is_pid_alive(pid: u32) -> bool {
     #[cfg(unix)]
     {
+        // No process has pid 0 or a pid above i32::MAX. Linux `kill` reads the
+        // largest u32 values as negative, i.e. "every process", and reports
+        // success, so they are answered here and never reach it.
+        if pid == 0 || pid > i32::MAX as u32 {
+            return false;
+        }
         std::process::Command::new("kill")
             .args(["-0", &pid.to_string()])
             .output()
