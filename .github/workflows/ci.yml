@@ -119,11 +119,20 @@ jobs:
   security-audit:
     name: Cargo security audit
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
 
     steps:
       - uses: actions/checkout@v4
 
-      - uses: rustsec/audit-check@v2
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+      # rust-toolchain.toml pins the workspace to 1.93.0, and that pin also
+      # applies to `cargo install` run here. cargo-audit's own dependencies
+      # need a newer rustc, so the tool is built with a separate stable
+      # toolchain; --locked keeps its dependencies at the versions it was
+      # released with. The audit itself only reads Cargo.lock.
+      - name: Install cargo-audit
+        run: |
+          rustup toolchain install stable --profile minimal
+          cargo +stable install cargo-audit --locked
+
+      - name: Audit Cargo.lock
+        run: cargo audit
