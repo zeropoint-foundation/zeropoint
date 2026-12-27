@@ -248,11 +248,11 @@ impl Libp2pInterface {
                                     .gossipsub
                                     .publish(topic.clone(), bytes)
                                 {
-                                    // PublishError::InsufficientPeers is normal when
+                                    // PublishError::NoPeersSubscribedToTopic is normal when
                                     // no peers have joined the mesh yet; downgrade
                                     // to debug.
                                     match e {
-                                        gossipsub::PublishError::InsufficientPeers => {
+                                        gossipsub::PublishError::NoPeersSubscribedToTopic => {
                                             debug!("gossipsub: no peers yet for publish");
                                         }
                                         other => {

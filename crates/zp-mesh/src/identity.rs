@@ -548,6 +548,19 @@ mod tests {
         assert_eq!(id1.libp2p_peer_id(), id2.libp2p_peer_id());
     }
 
+    /// Pins the PeerId a fixed Ed25519 key maps to. Recorded under
+    /// libp2p-identity 0.2 before the move to 0.3, so a dependency
+    /// upgrade that changes the mapping fails here rather than silently
+    /// giving every node a new network identity.
+    #[test]
+    fn test_libp2p_peer_id_known_value() {
+        let id = MeshIdentity::from_ed25519_secret(&[0x77u8; 32]).unwrap();
+        assert_eq!(
+            id.libp2p_peer_id().to_base58(),
+            "12D3KooWPJMiEvJ35ads69T4zVAVvihYwqvsA3HwPG47xhFPpUXQ"
+        );
+    }
+
     #[test]
     fn test_libp2p_peer_id_distinct_per_identity() {
         let id1 = MeshIdentity::generate();
